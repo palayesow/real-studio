@@ -1,4 +1,4 @@
-import bpy, math
+import bpy, math, os
 from mathutils import Vector
 from pathlib import Path
 out=Path("airport-v3").resolve();out.mkdir(exist_ok=True)
@@ -90,9 +90,17 @@ for key,socket in [("diff","Base Color"),("rough","Roughness"),("nor_gl","Normal
   # Use photographic normal only with UV tangent coordinates; retain procedural bump here.
   continue
  nt.links.new(t.outputs["Color"],p.inputs[socket])
+mode=os.environ.get("REAL_RENDER_MODE","quick")
+assert mode in ("quick","quality","production")
+if mode=="quick":
+ s.render.resolution_x=640;s.render.resolution_y=360;s.cycles.samples=8
+elif mode=="production":
+ s.render.resolution_x=1920;s.render.resolution_y=1080;s.cycles.samples=64
 s.frame_set(24);s.render.filepath=str(out/"overview.png");bpy.ops.render.render(write_still=True)
+if mode=="quick":raise SystemExit(0)
 s.frame_set(1);bpy.ops.wm.save_as_mainfile(filepath=str(out/"airport.blend"))
 bpy.ops.export_scene.gltf(filepath=str(out/"airport.glb"),export_format="GLB")
-s.render.resolution_percentage=50;s.cycles.samples=8;s.render.filepath=str(out/"frame_");s.render.image_settings.file_format="PNG"
+if mode=="quality":raise SystemExit(0)
+s.render.resolution_percentage=100;s.cycles.samples=64;s.render.filepath=str(out/"frame_");s.render.image_settings.file_format="PNG"
 bpy.ops.render.render(animation=True)
 assert len(list(out.glob("frame_*.png")))==72
