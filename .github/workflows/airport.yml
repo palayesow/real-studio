@@ -1,0 +1,28 @@
+name: Airport V1
+on:
+  push:
+    paths:
+      - 'tests/airport.py'
+      - '.github/workflows/airport.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  airport:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y blender ffmpeg python3-numpy
+      - run: blender -b --python-exit-code 1 --python tests/airport.py
+      - run: ffmpeg -v error -framerate 24 -i airport/frame_%04d.png -c:v libx264 -pix_fmt yuv420p airport/airport.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: airport-v1
+          path: |
+            airport/overview.png
+            airport/airport.blend
+            airport/airport.glb
+            airport/airport.mp4
+          retention-days: 3
