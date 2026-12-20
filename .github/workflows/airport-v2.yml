@@ -1,0 +1,35 @@
+name: Airport V2
+on:
+  push:
+    paths:
+      - 'tests/airport_v2.py'
+      - '.github/workflows/airport-v2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install official Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libgl1 libxi6 libxrender1 libxxf86vm1
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version
+      - run: /tmp/blender/blender -b --python-exit-code 1 --python tests/airport_v2.py
+      - run: ffmpeg -v error -framerate 24 -i airport-v2/frame_%04d.png -c:v libx264 -pix_fmt yuv420p airport-v2/airport.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: airport-v2
+          path: |
+            airport-v2/overview.png
+            airport-v2/airport.blend
+            airport-v2/airport.glb
+            airport-v2/airport.mp4
+          retention-days: 3
