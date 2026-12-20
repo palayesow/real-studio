@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'tests/airport_v3.py'
+      - 'assets/fetch_cc0.py'
       - '.github/workflows/airport-v3.yml'
   workflow_dispatch:
 permissions:
