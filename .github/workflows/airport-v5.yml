@@ -21,13 +21,27 @@ jobs:
       REAL_RENDER_MODE: ${{ inputs.mode || 'quick' }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-linux-x64-4.5.0-v1
       - name: Install official Blender
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libgl1 libxi6 libxrender1 libxxf86vm1
-          curl -fL --retry 3 https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
-          mkdir -p /tmp/blender
-          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          if [ ! -x /tmp/blender/blender ]; then
+            file=blender-4.5.0-linux-x64.tar.xz
+            ok=0
+            for base in https://mirror.blender.org/release/Blender4.5 https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5 https://ftp.nluug.nl/graphics/blender/release/Blender4.5 https://download.blender.org/release/Blender4.5; do
+              if curl -fL --retry 2 --connect-timeout 15 --max-time 240 "$base/$file" -o /tmp/blender.tar.xz && curl -fL --retry 2 --max-time 30 "$base/blender-4.5.0.sha256" -o /tmp/blender.sha256 && (cd /tmp && grep " $file$" blender.sha256 | sed "s|$file$|blender.tar.xz|" | sha256sum -c -) && xz -t /tmp/blender.tar.xz; then
+                ok=1
+                break
+              fi
+            done
+            test "$ok" = 1
+            mkdir -p /tmp/blender
+            tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          fi
           /tmp/blender/blender --version
       - run: python3 assets/fetch_cc0.py
       - run: /tmp/blender/blender -b --python-exit-code 1 --python tests/airport_v5.py
