@@ -1,0 +1,15 @@
+<!doctype html><html><body style="margin:0"><script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+try {
+const gltf=await new GLTFLoader().loadAsync('/artifacts/smoke.glb');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x243448);
+scene.add(gltf.scene);scene.add(new THREE.HemisphereLight(0xffffff,0x555555,3));
+const camera=new THREE.PerspectiveCamera(45,640/480,.1,100);camera.position.set(4,3,5);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,480);document.body.append(renderer.domElement);renderer.render(scene,camera);
+let meshes=0;gltf.scene.traverse(o=>{if(o.isMesh)meshes++});
+const gl=renderer.getContext(), pixels=new Uint8Array(640*480*4);gl.readPixels(0,0,640,480,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+let changed=0;for(let i=0;i<pixels.length;i+=4)if(pixels[i]!==pixels[0]||pixels[i+1]!==pixels[1]||pixels[i+2]!==pixels[2])changed++;
+window.result={ok:meshes>0&&changed>100,meshes,changed};
+}catch(e){window.result={ok:false,error:String(e)}}
+</script></body></html>
