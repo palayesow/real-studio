@@ -6,7 +6,10 @@ bpy.ops.wm.read_factory_settings(use_empty=False)
 scene=bpy.context.scene
 scene.render.engine='CYCLES'
 scene.cycles.device='CPU'
-scene.cycles.samples=8
+scene.cycles.samples=32
+scene.cycles.use_denoising=False
+for layer in scene.view_layers:
+    layer.cycles.use_denoising=False
 scene.render.resolution_x=320
 scene.render.resolution_y=240
 scene.render.resolution_percentage=100
