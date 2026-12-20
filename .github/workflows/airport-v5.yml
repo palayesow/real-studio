@@ -21,30 +21,25 @@ jobs:
       REAL_RENDER_MODE: ${{ inputs.mode || 'quick' }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - uses: actions/cache@v4
         with:
-          path: /tmp/blender
-          key: blender-linux-x64-4.5.0-v1
-      - name: Install official Blender
+          path: ~/.cache/pip
+          key: bpy-linux-cp311-4.5.0-v1
+      - name: Install Blender Python runtime
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg libgl1 libxi6 libxrender1 libxxf86vm1
-          if [ ! -x /tmp/blender/blender ]; then
-            file=blender-4.5.0-linux-x64.tar.xz
-            ok=0
-            for base in https://mirror.blender.org/release/Blender4.5 https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5 https://ftp.nluug.nl/graphics/blender/release/Blender4.5 https://download.blender.org/release/Blender4.5; do
-              if curl -fL --retry 2 --connect-timeout 15 --max-time 240 "$base/$file" -o /tmp/blender.tar.xz && curl -fL --retry 2 --max-time 30 "$base/blender-4.5.0.sha256" -o /tmp/blender.sha256 && (cd /tmp && grep " $file$" blender.sha256 | sed "s|$file$|blender.tar.xz|" | sha256sum -c -) && xz -t /tmp/blender.tar.xz; then
-                ok=1
-                break
-              fi
-            done
-            test "$ok" = 1
-            mkdir -p /tmp/blender
-            tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
-          fi
-          /tmp/blender/blender --version
+          sudo apt-get install -y ffmpeg libgl1 libxi6 libxrender1 libxxf86vm1 libegl1
+          python -m pip install --disable-pip-version-check --retries 3 --timeout 60 bpy==4.5.0
+          python -c "import bpy; assert bpy.app.version == (4,5,0); print(bpy.app.version_string)"
       - run: python3 assets/fetch_cc0.py
-      - run: /tmp/blender/blender -b --python-exit-code 1 --python tests/airport_v5.py
+      - name: Render with Blender Python
+        run: python -c "import bpy, runpy; bpy.ops.wm.read_factory_settings(use_empty=True); runpy.run_path('tests/airport_v5.py', run_name='__main__')"
+      - name: Validate preview outputs
+        run: |
+          python -c "from PIL import Image; from pathlib import Path; files=[Path('airport-v5')/f for f in ('overview.png','scanner.png','suitcase.png')]; [(Image.open(p).verify()) for p in files]"
       - if: env.REAL_RENDER_MODE == 'production'
         run: ffmpeg -v error -framerate 24 -i airport-v5/frame_%04d.png -c:v libx264 -pix_fmt yuv420p airport-v5/airport.mp4
       - uses: actions/upload-artifact@v4
