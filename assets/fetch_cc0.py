@@ -15,7 +15,8 @@ def urls(v):
  elif isinstance(v,list):
   for x in v:yield from urls(x)
  elif isinstance(v,str) and v.startswith("https://") and v.split("?")[0].endswith(".glb"):yield v
-candidates=list(dict.fromkeys(urls(meta.get("downloads",meta))))
+assert meta["license"]=="CC0-1.0", "Unexpected license"
+candidates=[x["url"] for x in meta["files"] if x["format"]=="glb" and x["variant"]=="full"]
 assert candidates,"No GLB download URL in model metadata"
 r=save(candidates[0],"carousel.glb");assert (root/"carousel.glb").read_bytes()[:4]==b"glTF";records.append(r)
 files=json.loads(get("https://api.polyhaven.com/files/hangar_concrete_floor"))
