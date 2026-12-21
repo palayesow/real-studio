@@ -1,0 +1,39 @@
+name: Airport V6 render
+on:
+  push:
+    branches: [airport-v6-pilot]
+    paths: ['.github/workflows/airport-v6-render.yml']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libgl1 libegl1 libxi6 libxrender1
+          python -m pip install bpy==4.5.0 Pillow
+          python assets/fetch_cc0.py
+          cp -r cc0 pilot/
+          mkdir -p pilot/frames
+          sed -i 's/s.cycles.use_denoising=False/s.cycles.use_denoising=True/; s/layer.cycles.use_denoising=False/layer.cycles.use_denoising=True/; s/s.cycles.samples=10/s.cycles.samples=24/' pilot/render_v6.py
+          python pilot/render_v6.py
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          files=list(Path('pilot/frames').glob('*.png'))
+          assert len(files)==24,len(files)
+          for p in files:
+              with Image.open(p) as im: im.verify()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: airport-v6-frames
+          path: pilot/frames/*.png
+          retention-days: 3
