@@ -18,11 +18,16 @@ for r in plan:
  if i in (40,41):p=E/f'{i:02}_tracking.mp4'
  elif r['v14_kind']=='retained':p=e.V/'edit'/f'{i:02}.mp4'
  else:p=E/f'{i:02}.mp4'
+ # Normalize older full-range clips before concatenation. Mixed pixel formats can reset filters.
+ meta=e.probe(p)['streams'][0]
+ if meta.get('pix_fmt')!='yuv420p':
+  correct=E/f'{i:02}_normalised.mp4'
+  e.run(['-i',p,'-vf','scale=1920:1080:in_range=auto:out_range=tv,format=yuv420p,setpts=N/(24*TB)','-frames:v',r['end_frame']-r['start_frame'],'-an','-c:v','libx264','-threads','4','-preset','ultrafast','-crf','21','-pix_fmt','yuv420p',correct]);p=correct
  clips.append(p)
 (E/'concat_final.txt').write_text(''.join(f"file '{p.resolve()}'\n" for p in clips))
 e.run(['-f','concat','-safe','0','-i',E/'concat_final.txt','-c','copy',E/'picture_final.mp4'])
 tmp=e.OUT.with_suffix('.tmp.mp4')
-e.run(['-threads','4','-reinit_filter','0','-i',E/'picture_final.mp4','-i',e.BASE,'-map','0:v','-map','1:a:0','-map','1:s:0','-vf','setpts=N/(24*TB)','-frames:v','7200','-c:v','libx264','-threads','6','-preset','veryfast','-crf','21','-pix_fmt','yuv420p','-fps_mode','passthrough','-c:a','copy','-c:s','copy','-movflags','+faststart','-metadata','title=La Mécanique du Réel | Airport V14',tmp]);tmp.replace(e.OUT)
+e.run(['-threads','4','-reinit_filter','0','-i',E/'picture_final.mp4','-i',e.BASE,'-map','0:v','-map','1:a:0','-map','1:s:0','-vf','format=yuv420p,setpts=N/(24*TB)','-frames:v','7200','-c:v','libx264','-threads','6','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-fps_mode','passthrough','-c:a','copy','-c:s','copy','-movflags','+faststart','-metadata','title=La Mécanique du Réel | Airport V14',tmp]);tmp.replace(e.OUT)
 m=e.probe(e.OUT);v=next(s for s in m['streams'] if s['codec_type']=='video');a=next(s for s in m['streams'] if s['codec_type']=='audio')
 valid=(v['width']==1920 and v['height']==1080 and int(v['nb_frames'])==7200 and float(v['duration'])==300 and float(a['duration'])==300 and any(s['codec_type']=='subtitle' for s in m['streams']))
 result={'technical_pass':valid,'editorial_pass':False,'resolution':[v['width'],v['height']],'frames':int(v['nb_frames']),'video_duration':float(v['duration']),'audio_duration':float(a['duration']),'fps':v['r_frame_rate'],'audio_reused':True,'subtitles':True,'changes_seconds':sum(r['end_frame']-r['start_frame'] for r in plan if r['v14_kind']!='retained')/24,'new_motion_seconds':sum(r['end_frame']-r['start_frame'] for r in plan if r['v14_kind']=='new_motion')/24,'tracking_seconds':317/24}
