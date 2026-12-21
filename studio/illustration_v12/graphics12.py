@@ -44,14 +44,14 @@ def diagram(mode,t,dur):
   for x,l in zip(xs,['Départ','Correspondance','Arrivée']):txt(d,(x,245),l,25,WHITE,True,'ms')
   for x in xs:
    for y in ys:dot(d,x,y,8,DIM)
-  p=200+890*smooth(f*1.65);q=200+890*(sm if r else min(.50,smooth(f*1.3)*.50))
+  p=200+890*smooth(f*1.65);q=200+890*(sm if r else min(.34,smooth(f*1.3)*.34) if a else min(.50,smooth(f*1.3)*.50))
   line(d,[(200,335),(p,335)],CYAN,8);line(d,[(200,520),(q,520)],RED,8);person(d,p,335);bag(d,q,520)
   txt(d,(60,305),'TOI',22,CYAN,True);txt(d,(60,485),'VALISE',22,RED,True)
   if f>.6:
    txt(d,(1090,396),'À destination',22,CYAN,True,'ms')
    if not r:dot(d,1090,520,23,BG,AMBER);txt(d,(1090,520),'?',26,AMBER,True,'mm')
    else:txt(d,(1090,590),'Réunies',25,GREEN,True,'ms')
-  if not r and f>.52:txt(d,(640,610),'Leur dernier point commun',25,AMBER,True,'ms')
+  if not r and f>.52:txt(d,(640,610),'Où se séparent leurs voyages ?' if a else 'Leur dernier point commun',25,AMBER,True,'ms')
  elif mode=='route12':
   im,d=base('Du code à la bonne destination','Principe de tri : une identité, une décision, une orientation.')
   paths=[[(120,423),(470,423),(650,300),(1130,300)],[(120,423),(470,423),(650,520),(1130,520)]]

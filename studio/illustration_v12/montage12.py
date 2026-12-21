@@ -15,7 +15,7 @@ REPLACE={2:('hookmap','Deux voyages. Une valise manquante.'),
 17:('scanreveal','Volume illustratif · pas une image de contrôle'),
 18:('scanreveal','Objet reconstitué · illustration de principe'),
 21:('sort','Tri mécanique · modèle de principe'),22:('route12',''),
-23:('follow',''),25:('sort','Orientation vers un traitement complémentaire · modèle de principe'),
+23:('sort','Le tri suit l’identifiant, pas la couleur'),25:('sort','Orientation vers un traitement complémentaire · modèle de principe'),
 27:('storage','Stockage temporaire · reconstitution 3D'),
 29:('release','Libération du bagage · illustration de principe'),
 31:('load','Chargement dans la soute · avion générique'),
@@ -81,7 +81,11 @@ def shot(row):
   sd=float(info['format']['duration']);inp=['-i',p];vf=scale
   if i==34:vf+=',reverse'
   # native repeated visuals take a different segment for purposeful variation
-  if i in [18,23,25,29,48]:
+  if i==10:
+   begin=.20;end=3.25;vf+=f',trim=start={begin:.4f}:end={end:.4f},setpts=PTS-STARTPTS';sd=end-begin
+  elif i==23:
+   begin=.75;end=5.80;vf+=f',trim=start={begin:.4f}:end={end:.4f},setpts=PTS-STARTPTS';sd=end-begin
+  elif i in [18,25,29,48]:
    begin=sd*.27;end=sd*.96;vf+=f',trim=start={begin:.4f}:end={end:.4f},setpts=PTS-STARTPTS';sd=end-begin
   vf+=f',setpts={dur/sd:.8f}*PTS,fps=24,tpad=stop_mode=clone:stop_duration=1'
  vf+=f',ass={ass},format=yuv420p'
