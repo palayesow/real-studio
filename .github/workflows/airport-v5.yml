@@ -32,7 +32,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libgl1 libxi6 libxrender1 libxxf86vm1 libegl1
-          python -m pip install --disable-pip-version-check --retries 3 --timeout 60 bpy==4.5.0
+          python -m pip install --disable-pip-version-check --retries 3 --timeout 60 bpy==4.5.0 Pillow
           python -c "import bpy; assert bpy.app.version == (4,5,0); print(bpy.app.version_string)"
       - run: python3 assets/fetch_cc0.py
       - name: Render with Blender Python
