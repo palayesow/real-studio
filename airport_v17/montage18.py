@@ -10,7 +10,9 @@ def probe(p):return json.loads(sp.check_output(['ffprobe','-v','error','-show_st
 # All ranges [start,end), expressed in frames.
 plan=[
  (0,373,'new','../v18/hook/Hook_B.mp4',0),
- (373,4219,'old',None,373),
+ (373,655,'old',None,373),
+ (655,703,'new','roller18_cycles.mp4',0),
+ (703,4219,'old',None,703),
  (4219,4263,'new','uld18_ext.mp4',0),
  (4263,4311,'new','uld18_cut.mp4',0),
  (4311,7200,'old',None,4311),
@@ -42,6 +44,6 @@ def main():
  l=E/'concat.txt';l.write_text(''.join(f"file '{p.resolve()}'\n" for p in clips))
  run(['-f','concat','-safe','0','-i',l,'-i',BASE,'-map','0:v:0','-map','1:a:0','-map','1:s:0','-c','copy','-bsf:v','setts=pts=N*512:dts=N*512:duration=512','-video_track_timescale','12288','-movflags','+faststart','-metadata','title=La Mécanique du Réel | Airport V18',OUT])
  s=probe(OUT)['streams'];v=s[0];a=s[1];assert int(v['nb_frames'])==7200 and float(v['duration'])==300.0 and float(a['duration'])==300 and v['width']==1920 and v['height']==1080
- (W/'qa18.json').write_text(json.dumps({'technical_pass':True,'video_frames':7200,'duration_seconds':300,'resolution':[1920,1080],'fps':24,'audio_duration':float(a['duration']),'new_frames':sum(b-a for a,b,k,_,_ in plan if k=='new'),'new_shots':3,'audio_and_subtitle_source':'Airport V17 (stream copy)'},indent=2))
+ (W/'qa18.json').write_text(json.dumps({'technical_pass':True,'video_frames':7200,'duration_seconds':300,'resolution':[1920,1080],'fps':24,'audio_duration':float(a['duration']),'new_frames':sum(b-a for a,b,k,_,_ in plan if k=='new'),'new_shots':4,'audio_and_subtitle_source':'Airport V17 (stream copy)'},indent=2))
 if __name__=='__main__':main()
 
