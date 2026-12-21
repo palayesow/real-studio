@@ -1,0 +1,17 @@
+work/
+kit/
+ground/
+*.blend
+*.blend1
+*.fbx
+*.rar
+*.zip
+*.npz
+*.mp4
+*.png
+*.jpg
+*.wav
+*.srt
+*_inventory.json
+benchmarks/
+__pycache__/
