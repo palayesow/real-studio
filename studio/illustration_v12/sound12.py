@@ -16,7 +16,7 @@ def sweep(t,d=1,level=.018):
 rows=json.loads((R/'shot_plan.json').read_text())
 for r in rows:
  a=r['start_frame']/24;b=r['end_frame']/24;n=r['asset']
- if n in ('pov','network','follow','sort','storage'):
+ if n in ('pov','network','follow','sort','storage','release'):
   hum(a,b-a,.009,56)
   for t in np.arange(a+.14,b-.1,.42 if n=='pov' else .62):tick(t,.45*math.sin(t*1.7))
  if n in ('scanner','scanreveal'):hum(a,b-a,.01,95);sweep(a+.1,min(1.1,b-a))

@@ -13,7 +13,7 @@ def check(rows,video=None,threshold=9.5):
   if row['start_frame']!=f or row['end_frame']<=f:errors.append(f'frame discontinuity {i}')
   if not row.get('intent') or not row.get('narration'):errors.append(f'missing visual intent {i}')
   f=row['end_frame']
-  if row['asset'] in {'pov','network','scanner','scanreveal','sort','storage','plane','load','follow','hookmap','route12','transfer12','reunion12','load12','trace12','tag12','tracking12'}:native+=row['end_frame']-row['start_frame']
+  if row['asset'] in {'pov','network','scanner','scanreveal','sort','storage','plane','load','follow','release','hookmap','route12','transfer12','reunion12','load12','trace12','tag12','tracking12'}:native+=row['end_frame']-row['start_frame']
   if 'score' not in row:warnings.append(f'plan {i}: editorial judgement not independently validated')
   elif row['score']<threshold:warnings.append(f'plan {i}: target not met')
  if f!=7200:errors.append('duration is not exactly 7200 frames')

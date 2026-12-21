@@ -199,6 +199,10 @@ def drawlist(scene,items,eye,target,lens,tm,span=16):
  return fb.read(alignment=1)
 def setup(mode):
  register('bag',np.load(R.parent/'v10/bag.npy'))
+ proxy=Mesh();proxy.cube((0,0,.16),(.72,.43,.29),RED);proxy.cube((0,0,.32),(.71,.42,.037),BLACK);proxy.cube((0,0,.36),(.23,.05,.041),STEEL)
+ for x in [-.27,.27]:
+  for y in [-.15,.15]:proxy.cylinder((x,y,.045),.05,.06,BLACK,(0,1,0),10)
+ register('bag_proxy',proxy.arr())
  if mode in ['pov','network','sort','follow','hook']:register('hall',mesh_hall(mode in ['pov','follow']))
  if mode=='sort':
   gate=Mesh();gate.cube((.45,0,0),(.9,.12,.14),AMBER);gate.cylinder((0,0,0),.13,.22,EDGE);register('gate',gate.arr())
@@ -209,7 +213,7 @@ def setup(mode):
  if mode in ['plane','load','unload']:register('aircraft',aircraft())
 def frame(mode,t,d):
  f=t/d;items=[]
- def bag(p,a=0,s=1,tint=None):items.append(('bag',transform(p,a,s),tint or (.55,.014,.022)))
+ def bag(p,a=0,s=1,tint=None):items.append(('bag_proxy' if s<.95 else 'bag',transform(p,a,s),tint or (.55,.014,.022)))
  if mode in ['pov','network','sort','follow','hook']:
   u=1+15*f;p,a=track(u);p[2]+=.075
   if mode=='pov':
@@ -236,9 +240,9 @@ def frame(mode,t,d):
   for y in [-3.4,0,3.4]:
    for z in [1.125,2.325,3.525]:
     for x in [-6,-3,0,3,6]:
-     if y==0 and z==2.325:continue
+     if y==-3.4 and z==2.325:continue
      bag((x,y,z),0,.80,(.035,.075,.12) if x%2 else (.16,.13,.075))
-  bag((-2+5*f if mode=='release' else -2,0,2.325));eye=(8-2*f,-11+1.5*f,7.2-1.4*f);target=(0,0,2.0);return drawlist('storage',items,eye,target,1.4,t,12)
+  bag((-2+5*f if mode=='release' else -2,-3.4,2.325));eye=(5-2*f,-9.0,4.6) if mode=='release' else (8-2*f,-11+1.5*f,7.2-1.4*f);target=(0,-3.1,2.3) if mode=='release' else (0,0,2.0);return drawlist('storage',items,eye,target,1.45,t,12)
  for x in [-9,-7,-3,3,5,7,9]:
   for y in [-.65,.65]:bag((x,y,2.89),0,.84,(.033,.065,.105))
  u=f if mode!='unload' else 1-f;bag(path_sample([(-5,-8,.88),(-5,-4,2.24),(-5,-1.6,2.98)],6.5*u),pi/2)
