@@ -44,6 +44,11 @@ class Tests(unittest.TestCase):
         for item in r["checks"].values(): item.update({"pass":True,"evidence":"synthetic test evidence"})
         for item in r["failure_modes"].values(): item.update(absent=True,evidence="synthetic test evidence")
         for item in r["scores"].values(): item.update(score=9.6,evidence="synthetic test evidence")
+        if fmt == "short":
+            row = x["short_review"]
+            row.update(sha256=r["pilot_sha256"], cuts=[0])
+            for i, event in enumerate(row["stages"].values()):
+                event.update(frame=i, observation="synthetic stage")
         return x
     def test_empty_templates_block(self):
         for fmt in h.TARGETS:
@@ -95,7 +100,11 @@ class Tests(unittest.TestCase):
         self.assertFalse(h.audit(x)["concept_pass"])
     def test_illustration_and_hook_both_required(self):
         shot=Shot(0,24,"test","animation","animation","original",reconstruction=True,review_score=9.6)
-        self.assertTrue(release(self.reviewed(),self.path,[shot],24)["release_pass"])
+        reviewed = self.reviewed()
+        self.assertTrue(release(reviewed,self.path,[shot],24)["release_pass"])
+        del reviewed["short_review"]
+        self.assertFalse(release(reviewed,self.path,[shot],24)["release_pass"])
+        self.assertTrue(release(self.reviewed("long"),self.path,[shot],24)["release_pass"])
         self.assertFalse(release(example(),self.path,[shot],24)["release_pass"])
         self.assertFalse(release(self.reviewed(),self.path,[shot],48)["release_pass"])
     def test_invalid_types(self):

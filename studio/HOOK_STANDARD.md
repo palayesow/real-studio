@@ -68,3 +68,43 @@ Code 0 = critères du stade remplis, 1 = révision, 2 = entrée illisible. Le fi
 
 ## 6 — Mesure après publication
 Quand les données propres à la chaîne sont disponibles, comparer Shorts à des Shorts de durée et ancienneté proches (vu vs balayé, rétention initiale et durée moyenne); longues vidéos à des longues de sujet/âge proches (CTR séparé de la rétention à 30 s, durée moyenne, décrochements). Identifier l'hypothèse du hook et ce que disent réellement les données. Ne pas attribuer une différence au seul hook sans contrôler contexte et packaging. Itérer les futurs épisodes; aucune promesse de résultats.
+
+## 7 — Progression émotionnelle et rythme des Shorts
+
+Prévoir six temps dès le découpage. Vérifier leur effet sur le montage complet et conserver les observations dans le dossier privé.
+
+1. **Situation vécue** · Montrer dès la première image le geste et l’attente du protagoniste.
+2. **Surprise** · Une expression, un regard ou une posture fait sentir l’écart avec cette attente.
+3. **Démonstration** · Montrer ce qui échappe au regard au moment où la question se pose.
+4. **Réaction humaine** · Revenir au protagoniste quand le premier résultat change son intuition. Un bref contrechamp sur la narration peut suffire.
+5. **Révélation** · Relier le mécanisme au résultat et laisser le déclic se lire dans le jeu.
+6. **Satisfaction** · Revenir au réel, avec un geste différent, une nouvelle tentative ou une expression de compréhension.
+
+Adapter le jeu à la situation. Le soulagement peut être discret. Éviter les exclamations plaquées et les sourires forcés. Vérifier aussi sans son ni texte que le geste se comprend. Respecter les autres exigences de tournage, de 3D et de validation propres à chaque projet.
+
+### Revue sur le rendu
+
+Utiliser le bloc `short_review` du manifeste créé par `hook_gate.py init --format short`. Renseigner `sha256` avec l’empreinte du rendu revu. Pour chaque entrée de `stages`, consigner la première image utile dans `frame` et décrire le geste ou phénomène réellement observé dans `observation`. Deux temps peuvent partager une image. Revoir les raccords et les silences à vitesse normale.
+
+Dans `cuts`, saisir les indices de début de tous les plans visuels successifs du montage, à partir de 0, sans inclure la fin du film. Les extraire du montage et les vérifier sur le rendu. Un changement de phrase, de légende ou de son ne coupe pas un plan. Un mouvement continu de caméra reste un seul plan. Utiliser la cadence réelle du fichier.
+
+Pour chaque plan **strictement supérieur à 3 secondes**, examiner le gain possible de rythme et le risque pour la compréhension. Documenter la décision, même en caméra subjective. Garder un plan long si le geste ou l’explication le justifie. Le seuil déclenche une revue et ne force aucune coupe.
+
+Exemple fictif à 24 i/s, avec deux plans de 72 et 73 images sur 145 images au total. Seul le second appelle une justification.
+
+```json
+{
+  "cuts": [0, 72],
+  "long_shots": {
+    "72": {
+      "effect": "Le regard suit la trajectoire complète.",
+      "decision": "conserver",
+      "reason": "Une coupe avant le contact masquerait la cause du mouvement."
+    }
+  }
+}
+```
+
+Décisions possibles · `conserver`, `resserrer`, `recadrer`, `changer_plan`, `retour_humain`. Après toute retouche, revoir le nouveau rendu et mettre à jour empreinte, temps, observations et liste des plans.
+
+Lancer `studio.production_gate.audit` sur le rendu final. Son bilan `short_review` indique les plans longs en images et en secondes, fin exclue. Le contrôle vérifie les déclarations du monteur. Il ne détecte pas seul les coupes ni les émotions. Une revue incomplète reste non validée. La validation humaine, les seuils existants et les autorisations de diffusion et de dépenses restent inchangés.

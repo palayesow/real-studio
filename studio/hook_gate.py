@@ -26,10 +26,13 @@ TARGETS = {"short": (2, 4), "long": (5, 30)}
 MIN_SCORE = 9.0
 TARGET_SCORE = 9.5
 
+SHORT_STAGES = ("situation", "surprise", "demonstration", "reaction", "revelation", "satisfaction")
+
+
 def template(fmt):
     if fmt not in TARGETS:
         raise ValueError("format must be short or long")
-    return {
+    data = {
         "schema_version": VERSION, "format": fmt, "project": "", "audience": "",
         "topic": "", "audience_need": "", "promise": "", "first_value": "",
         "key_visual": {"description": "", "asset_or_plan": "", "rights_or_provenance": "", "start_s": 0},
@@ -49,6 +52,14 @@ def template(fmt):
                    "failure_modes": {k: {"absent": None, "evidence": ""} for k in FAILURES},
                    "scores": {k: {"score": None, "evidence": ""} for k in CRITERIA}},
     }
+
+    if fmt == "short":
+        data["short_review"] = {
+            "sha256": "", "cuts": [], "long_shots": {},
+            "stages": {key: {"frame": None, "observation": ""} for key in SHORT_STAGES},
+        }
+    return data
+
 
 def digest(path):
     h = hashlib.sha256()

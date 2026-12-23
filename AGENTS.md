@@ -9,5 +9,9 @@ Applicable aux **nouvelles vidéos longues et Shorts**, toutes langues. Ne pas m
 5. Pour chaque nouveau projet, utiliser aussi le gate d'illustration et combiner les deux via `studio.production_gate.audit` avant de livrer un master comme validé. Pour la version finale, revoir les premières secondes et confirmer que la promesse est tenue dans le montage réel; refaire le contrôle si le hook a changé. Les anciennes scènes peuvent être conservées, mais pas au prix d'une validation inventée.
 6. Ne conserver dans ce dépôt public que code, standards et fixtures synthétiques — pas d'assets privés, scripts d'épisodes confidentiels, notes, identifiants, clés ni voix. Conserver les manifestes réels dans leurs dossiers privés.
 
+## Tous les nouveaux Shorts
+
+Appliquer la [section 7 du standard](studio/HOOK_STANDARD.md) dès le découpage et à chaque nouveau rendu. Suivre la progression situation vécue → surprise → démonstration → réaction humaine → révélation → satisfaction. Sur la vidéo finale, documenter les six temps et vérifier chaque plan visuel continu de plus de 3 secondes, y compris en caméra subjective. Justifier le maintien ou la modification. Les changements de texte et de phrase ne relancent pas le chronomètre. Renseigner le bloc privé `short_review` et contrôler le résultat avec `studio.production_gate.audit`. Ne jamais déduire une autorisation de diffusion de ces contrôles.
+
 ## Langage de commandes conversationnelles
 Lorsqu'une demande commence par `realstudio` ou `RS` suivi d'une commande `/...`, consulter [COMMANDS.md](studio/COMMANDS.md) pour son périmètre, ses options cumulables et le livrable attendu. Les raccourcis ne suppriment aucun contrôle obligatoire. Pour `+check`, fournir les critères appliqués, preuves, notes justifiées et statut; pour `+fix`, corriger et revoir la version. `/check` sans périmètre est le Full Quality Gate; `/full` réalise le pipeline avec les points de validation nécessaires, sans publication automatique.
